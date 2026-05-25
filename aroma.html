@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>點滴瑜珈 | 讓瑜珈點亮你的生活</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vue 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Noto Sans TC & Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        drip: {
+                            light: '#FAF8F5',   // 溫暖燕麥白
+                            clay: '#E6DCD3',    // 陶土粉沙色
+                            accent: '#82957F',  // 療癒森綠
+                            accentDark: '#5B6E59', // 深森綠
+                            gold: '#D4AF37',    // 優雅金色
+                            dark: '#2C2A29',    // 深炭灰
+                            glow: '#FFFDF9'     // 發光乳白
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -10px rgba(130, 149, 127, 0.15)',
+                        'glow': '0 0 25px rgba(212, 175, 55, 0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂滾動條隱藏 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Vue 轉場動畫 */
+        .fade-enter-active, .fade-leave-active {
+            transition: all 0.4s ease;
+        }
+        .fade-enter-from, .fade-leave-to {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .modal-fade-enter-active, .modal-fade-leave-active {
+            transition: all 0.3s ease;
+        }
+        .modal-fade-enter-from, .modal-fade-leave-to {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="bg-drip-light text-drip-dark font-sans antialiased selection:bg-drip-accent/30 selection:text-drip-dark">
+
+<div id="app" class="relative min-h-screen flex flex-col">
+
+    <!-- 導覽列 -->
+    <nav class="fixed w-full z-50 transition-all duration-300 border-b border-drip-clay/20" 
+         :class="{'bg-white/95 backdrop-blur-md shadow-md py-3': scrolled, 'bg-drip-light/80 backdrop-blur-sm py-5': !scrolled}">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">
+                <!-- Logo & 品牌名稱 -->
+                <div class="flex items-center space-x-3 cursor-pointer" @click="scrollToSection('hero')">
+                    <div class="relative flex items-center justify-center w-10 h-10 rounded-full bg-drip-accent/10 border border-drip-accent/30">
+                        <i class="fa-solid fa-droplet text-drip-accent text-lg animate-pulse"></i>
+                        <span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-drip-gold/50 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-drip-gold"></span>
+                        </span>
+                    </div>
+                    <div>
+                        <span class="font-serif font-semibold text-2xl tracking-widest text-drip-dark block leading-none">點滴瑜珈</span>
+                        <span class="text-[10px] tracking-widest text-drip-accent block mt-1">DRIP YOGA</span>
+                    </div>
+                </div>
+
+                <!-- 電腦版選單 -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a @click="scrollToSection('about')" class="cursor-pointer text-sm font-medium hover:text-drip-accent transition-all duration-300">關於點滴</a>
+                    <a @click="scrollToSection('courses')" class="cursor-pointer text-sm font-medium hover:text-drip-accent transition-all duration-300">療癒課程</a>
+                    <a @click="scrollToSection('quiz')" class="cursor-pointer text-sm font-medium hover:text-drip-accent transition-all duration-300">能量測驗</a>
+                    <a @click="scrollToSection('schedule')" class="cursor-pointer text-sm font-medium hover:text-drip-accent transition-all duration-300">本週課表</a>
+                    <a @click="scrollToSection('faq')" class="cursor-pointer text-sm font-medium hover:text-drip-accent transition-all duration-300">常見問題</a>
+                    <button @click="scrollToSection('courses')" class="bg-drip-accent text-white px-6 py-2.5 rounded-full hover:bg-drip-accentDark transition-all duration-300 shadow-soft hover:shadow-lg transform hover:-translate-y-0.5 text-sm font-medium">
+                        預約亮點體驗
+                    </button>
+                </div>
+
+                <!-- 行動版選單開關 -->
+                <div class="md:hidden flex items-center">
+                    <button @click="mobileMenuOpen = !mobileMenuOpen" class="text-drip-dark p-2 focus:outline-none">
+                        <i class="fa-solid text-2xl" :class="mobileMenuOpen ? 'fa-xmark' : 'fa-bars'"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 行動版下拉選單 -->
+        <div v-show="mobileMenuOpen" class="md:hidden bg-white/95 backdrop-blur-md border-b border-drip-clay/50 absolute top-full left-0 w-full px-6 py-6 space-y-4 shadow-xl">
+            <a @click="scrollToSection('about')" class="block text-base font-medium py-2 text-drip-dark/80 hover:text-drip-accent border-b border-gray-100">關於點滴</a>
+            <a @click="scrollToSection('courses')" class="block text-base font-medium py-2 text-drip-dark/80 hover:text-drip-accent border-b border-gray-100">療癒課程</a>
+            <a @click="scrollToSection('quiz')" class="block text-base font-medium py-2 text-drip-dark/80 hover:text-drip-accent border-b border-gray-100">能量測驗</a>
+            <a @click="scrollToSection('schedule')" class="block text-base font-medium py-2 text-drip-dark/80 hover:text-drip-accent border-b border-gray-100">本週課表</a>
+            <a @click="scrollToSection('faq')" class="block text-base font-medium py-2 text-drip-dark/80 hover:text-drip-accent border-b border-gray-100">常見問題</a>
+            <button @click="scrollToSection('courses')" class="w-full bg-drip-accent text-white py-3 rounded-xl hover:bg-drip-accentDark transition-all font-medium">
+                預約亮點體驗
+            </button>
+        </div>
+    </nav>
+
+    <!-- 橫幅區塊 (Hero Section) -->
+    <section id="hero" class="relative min-h-screen flex items-center pt-24 pb-12 overflow-hidden bg-gradient-to-b from-drip-light via-[#F7F3ED] to-white">
+        <!-- 背景流線光環設計 -->
+        <div class="absolute top-1/4 right-0 w-[500px] h-[500px] rounded-full bg-drip-accent/5 blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-10 left-10 w-[350px] h-[350px] rounded-full bg-drip-gold/5 blur-[90px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                <!-- 左側文案 -->
+                <div class="lg:col-span-6 space-y-8 text-center lg:text-left">
+                    <div class="inline-flex items-center space-x-2 bg-drip-accent/10 text-drip-accentDark px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>點滴耕耘 ‧ 身心亮起</span>
+                    </div>
+                    
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-drip-dark leading-tight">
+                        讓每一滴汗水<br>
+                        <span class="relative inline-block text-drip-accentDark mt-2">
+                            點亮你的生活
+                            <!-- 底線光暈裝飾 -->
+                            <span class="absolute left-0 bottom-1 w-full h-2.5 bg-drip-gold/20 -z-10 rounded-full"></span>
+                        </span>
+                    </h1>
+
+                    <p class="text-gray-600 text-base md:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
+                        點滴瑜珈相信，身心的和諧來自於每日點滴累積的覺察。在繁囂的世界中，我們陪伴你沉澱每一滴紛擾，匯聚成點亮內在光芒的生命能量。
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 pt-4">
+                        <button @click="scrollToSection('courses')" class="bg-drip-accent text-white px-8 py-4 rounded-full text-base font-semibold hover:bg-drip-accentDark transition-all duration-300 shadow-soft hover:shadow-2xl hover:scale-105 flex items-center justify-center space-x-2">
+                            <span>探索本季限定課</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button @click="scrollToSection('quiz')" class="bg-white text-drip-dark border border-drip-clay px-8 py-4 rounded-full text-base font-medium hover:bg-drip-light hover:border-drip-accent transition-all duration-300 flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-drip-gold"></i>
+                            <span>測驗我的心靈能量</span>
+                        </button>
+                    </div>
+
+                    <!-- 小數據列 -->
+                    <div class="grid grid-cols-3 gap-6 pt-8 border-t border-drip-clay/50 max-w-md mx-auto lg:mx-0">
+                        <div class="text-center lg:text-left">
+                            <p class="font-serif text-2xl font-bold text-drip-accentDark">15+</p>
+                            <p class="text-xs text-gray-500 mt-1">國際認證導師</p>
+                        </div>
+                        <div class="text-center lg:text-left">
+                            <p class="font-serif text-2xl font-bold text-drip-accentDark">24/7</p>
+                            <p class="text-xs text-gray-500 mt-1">智能線上預約</p>
+                        </div>
+                        <div class="text-center lg:text-left">
+                            <p class="font-serif text-2xl font-bold text-drip-accentDark">3,000+</p>
+                            <p class="text-xs text-gray-500 mt-1">光點會員推薦</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側特製視窗：整合 main course-aligned image -->
+                <div class="lg:col-span-6 flex justify-center relative">
+                    <!-- 裝飾背景圈 -->
+                    <div class="absolute inset-0 bg-drip-clay/20 rounded-3xl transform rotate-2"></div>
+                    
+                    <!-- 主卡片 -->
+                    <div class="relative bg-white p-4 rounded-3xl shadow-2xl max-w-lg w-full transform -rotate-1 hover:rotate-0 transition-transform duration-500 border border-drip-clay/30">
+                        <img src="pexels-elly-fairytale-3822086_2.jpg" alt="點滴瑜珈共練" class="w-full h-[380px] object-cover rounded-2xl">
+                        
+                        <!-- 懸浮玻璃卡：點亮之鑰 -->
+                        <div class="absolute bottom-8 left-8 right-8 bg-white/90 backdrop-blur-md p-5 rounded-2xl shadow-xl border border-white/50 flex items-center justify-between">
+                            <div class="space-y-1">
+                                <span class="text-xs text-drip-accent font-bold tracking-wider uppercase block">熱門課堂推薦</span>
+                                <h4 class="font-serif font-bold text-drip-dark text-lg">脈輪覺醒靜心 Flow</h4>
+                                <p class="text-xs text-gray-500">專注呼吸・脈輪流暢</p>
+                            </div>
+                            <button @click="openQuickBooking('脈輪覺醒靜心 Flow', 600)" class="bg-drip-accent text-white h-11 w-11 rounded-full flex items-center justify-center hover:bg-drip-accentDark transition-colors">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 關於我們區塊 -->
+    <section id="about" class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-sm font-semibold tracking-widest text-drip-accent uppercase">滴水穿石，點亮心扉</span>
+                <h2 class="text-3xl md:text-4xl font-serif font-bold mt-2">點滴瑜珈的四大核心基石</h2>
+                <div class="w-12 h-1 bg-drip-accent mx-auto mt-4 rounded-full"></div>
+                <p class="mt-4 text-gray-500">每一次的練習，都是對自我的溫柔點綴。在點滴，我們不追求難度極限，只尋求心與身的真實相遇。</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- 卡片 1 -->
+                <div class="bg-drip-light p-8 rounded-2xl hover:shadow-soft transition-all duration-300 border border-drip-clay/20 hover:-translate-y-1">
+                    <div class="w-14 h-14 bg-drip-accent/10 rounded-xl flex items-center justify-center text-drip-accent text-2xl mb-6">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-3">溫和的大地空間</h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">我們採用低敏原生態建材與柔和採光，讓你在踏入教室的瞬間，卸下外界干擾。</p>
+                </div>
+                <!-- 卡片 2 -->
+                <div class="bg-drip-light p-8 rounded-2xl hover:shadow-soft transition-all duration-300 border border-drip-clay/20 hover:-translate-y-1">
+                    <div class="w-14 h-14 bg-drip-accent/10 rounded-xl flex items-center justify-center text-drip-accent text-2xl mb-6">
+                        <i class="fa-solid fa-circle-dot"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-3">客製化小班關注</h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">每班最多 12 人，老師能精準調節學員的動作、配合呼吸節奏，提供細緻的指引與保護。</p>
+                </div>
+                <!-- 卡片 3 -->
+                <div class="bg-drip-light p-8 rounded-2xl hover:shadow-soft transition-all duration-300 border border-drip-clay/20 hover:-translate-y-1">
+                    <div class="w-14 h-14 bg-drip-accent/10 rounded-xl flex items-center justify-center text-drip-accent text-2xl mb-6">
+                        <i class="fa-solid fa-compass"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-3">多維呼吸導航</h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">融合古代普拉納雅呼吸法與現代靜心，引領您在動靜交錯間，找到自體能量的和諧點。</p>
+                </div>
+                <!-- 卡片 4 -->
+                <div class="bg-drip-light p-8 rounded-2xl hover:shadow-soft transition-all duration-300 border border-drip-clay/20 hover:-translate-y-1">
+                    <div class="w-14 h-14 bg-drip-accent/10 rounded-xl flex items-center justify-center text-drip-accent text-2xl mb-6">
+                        <i class="fa-solid fa-moon"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-3">夜間助眠修復</h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">特別設計夜晚光點燭光修復課程，利用舒緩音頻與深層拉伸，釋放累積一整天的精神緊繃。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 互動能量測驗區塊 -->
+    <section id="quiz" class="py-24 bg-[#F2EDE7] relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_bottom_left,rgba(212,175,55,0.06),transparent_50%)]"></div>
+        
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-12">
+                <span class="text-sm font-semibold tracking-widest text-drip-accentDark uppercase">客製心靈指南</span>
+                <h2 class="text-3xl font-serif font-bold mt-2">探索你的命定瑜珈能量</h2>
+                <div class="w-12 h-1 bg-drip-accent mx-auto mt-4 rounded-full"></div>
+                <p class="mt-4 text-gray-600 text-sm">回答 3 個簡單的心靈直覺，我們將推薦最契合你當下身心狀態的點滴課程！</p>
+            </div>
+
+            <!-- 測驗卡片 -->
+            <div class="bg-white rounded-3xl p-8 md:p-12 shadow-2xl border border-drip-clay/30">
+                <!-- 進度條 -->
+                <div class="w-full bg-drip-clay/40 h-1.5 rounded-full mb-8 relative">
+                    <div class="bg-drip-accent h-1.5 rounded-full transition-all duration-500" :style="{width: quizProgress + '%'}"></div>
+                </div>
+
+                <div v-if="!quizFinished" class="space-y-8">
+                    <!-- 問題標題 -->
+                    <div class="space-y-2">
+                        <span class="text-xs text-drip-accent font-bold">問題 0{{ currentQuestion + 1 }} / 03</span>
+                        <h3 class="text-xl md:text-2xl font-semibold text-drip-dark">{{ quizQuestions[currentQuestion].text }}</h3>
+                    </div>
+
+                    <!-- 選項按鈕 -->
+                    <div class="grid grid-cols-1 gap-4">
+                        <button v-for="(option, index) in quizQuestions[currentQuestion].options" 
+                                :key="index"
+                                @click="answerQuiz(option.points)"
+                                class="w-full text-left p-5 rounded-2xl border border-drip-clay hover:border-drip-accent hover:bg-drip-light transition-all duration-300 flex items-center justify-between group">
+                            <span class="text-gray-700 font-medium group-hover:text-drip-dark">{{ option.text }}</span>
+                            <span class="h-6 w-6 rounded-full border border-drip-clay flex items-center justify-center group-hover:bg-drip-accent group-hover:border-drip-accent transition-all">
+                                <i class="fa-solid fa-chevron-right text-xs text-transparent group-hover:text-white"></i>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 測驗結果呈現 -->
+                <div v-else class="text-center space-y-8 py-6">
+                    <div class="w-20 h-20 bg-drip-accent/10 text-drip-accent rounded-full flex items-center justify-center mx-auto text-4xl">
+                        <i class="fa-solid fa-gift animate-bounce"></i>
+                    </div>
+
+                    <div class="space-y-2">
+                        <span class="text-xs font-bold text-drip-accent uppercase">你的專屬推薦結果</span>
+                        <h3 class="text-2xl md:text-3xl font-serif font-bold text-drip-dark">{{ recommendedClass.title }}</h3>
+                    </div>
+
+                    <p class="text-gray-600 leading-relaxed max-w-lg mx-auto text-sm md:text-base">
+                        {{ recommendedClass.reason }}
+                    </p>
+
+                    <!-- 結果綁定課程預約卡 -->
+                    <div class="max-w-md mx-auto bg-drip-light border border-drip-clay p-5 rounded-2xl flex items-center justify-between shadow-sm">
+                        <div class="flex items-center space-x-4">
+                            <div class="h-14 w-14 rounded-xl overflow-hidden shrink-0">
+                                <img :src="recommendedClass.img" class="h-full w-full object-cover">
+                            </div>
+                            <div class="text-left">
+                                <h4 class="font-bold text-sm">{{ recommendedClass.title }}</h4>
+                                <p class="text-xs text-drip-accent font-bold">優惠價 NT$ {{ recommendedClass.price }}</p>
+                            </div>
+                        </div>
+                        <button @click="openQuickBooking(recommendedClass.title, recommendedClass.price)" class="bg-drip-accent text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-drip-accentDark transition-colors">
+                            直接預約
+                        </button>
+                    </div>
+
+                    <div class="pt-4 flex justify-center space-x-4">
+                        <button @click="resetQuiz" class="text-sm text-gray-500 hover:text-drip-dark transition-colors">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> 重新測驗
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 療癒課程列表 -->
+    <section id="courses" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-sm font-semibold tracking-widest text-drip-accent uppercase">精緻小班課程</span>
+                <h2 class="text-3xl md:text-4xl font-serif font-bold mt-2">三大主題療癒系列</h2>
+                <div class="w-12 h-1 bg-drip-accent mx-auto mt-4 rounded-full"></div>
+                <p class="mt-4 text-gray-500">針對不同的身心需求設計，從晨光喚醒、靜心深拉伸、到大自然能量交匯，點亮生活的核心健康。</p>
+            </div>
+
+            <!-- 課程卡片群 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                <!-- 課程 1 -->
+                <div class="bg-white rounded-3xl overflow-hidden shadow-soft hover:shadow-2xl transition-all duration-300 group flex flex-col border border-drip-clay/20">
+                    <div class="relative overflow-hidden h-72">
+                        <img src="pexels-vlada-karpovich-8939838.jpg" alt="晨光朝陽舒展" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold text-drip-accentDark shadow-sm">
+                            <i class="fa-solid fa-sun mr-1 text-drip-gold"></i> 晨光推薦
+                        </div>
+                    </div>
+                    <div class="p-8 flex flex-col flex-grow space-y-4">
+                        <div class="flex justify-between items-start">
+                            <h3 class="text-xl font-bold text-drip-dark">晨光喚醒舒拉伸 Yoga</h3>
+                            <span class="text-xs bg-drip-accent/10 text-drip-accentDark px-2.5 py-1 rounded-full font-semibold">初學首選</span>
+                        </div>
+                        <p class="text-gray-500 text-sm leading-relaxed flex-grow">
+                            當你親手鋪開瑜珈墊，也正鋪開新一天的澄澈。課程專注於舒緩清晨僵硬的脊椎與肩頸，利用深沉的呼吸調整體態，帶給您滿滿的晨光活力。
+                        </p>
+                        <div class="flex justify-between items-center text-sm text-gray-400 py-3 border-t border-b border-drip-clay/30">
+                            <span><i class="fa-regular fa-clock mr-1 text-drip-accent"></i> 60 分鐘</span>
+                            <span class="text-drip-accentDark font-bold text-lg">NT$ 480</span>
+                        </div>
+                        <button @click="openQuickBooking('晨光喚醒舒拉伸 Yoga', 480)" class="w-full bg-drip-accent hover:bg-drip-accentDark text-white py-3 rounded-2xl font-semibold transition-all shadow-md">
+                            預約此課程
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 課程 2 -->
+                <div class="bg-white rounded-3xl overflow-hidden shadow-soft hover:shadow-2xl transition-all duration-300 group flex flex-col border border-drip-clay/20">
+                    <div class="relative overflow-hidden h-72">
+                        <img src="pexels-vani-aroma-2161261797-37730519.jpg" alt="綠野樹影能量" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold text-drip-accentDark shadow-sm">
+                            <i class="fa-solid fa-tree mr-1 text-drip-accent"></i> 大自然連結
+                        </div>
+                    </div>
+                    <div class="p-8 flex flex-col flex-grow space-y-4">
+                        <div class="flex justify-between items-start">
+                            <h3 class="text-xl font-bold text-drip-dark">草地能量與平衡樹式</h3>
+                            <span class="text-xs bg-drip-accent/10 text-drip-accentDark px-2.5 py-1 rounded-full font-semibold">中等強度</span>
+                        </div>
+                        <p class="text-gray-500 text-sm leading-relaxed flex-grow">
+                            宛如樹木的投影一般，在厚實的泥土上建立扎實的核心。透過赤足與草地的感知交匯，提升肌肉平衡感與全身耐力，適合需要親近自然、重拾力量的你。
+                        </p>
+                        <div class="flex justify-between items-center text-sm text-gray-400 py-3 border-t border-b border-drip-clay/30">
+                            <span><i class="fa-regular fa-clock mr-1 text-drip-accent"></i> 75 分鐘</span>
+                            <span class="text-drip-accentDark font-bold text-lg">NT$ 550</span>
+                        </div>
+                        <button @click="openQuickBooking('草地能量與平衡樹式', 550)" class="w-full bg-drip-accent hover:bg-drip-accentDark text-white py-3 rounded-2xl font-semibold transition-all shadow-md">
+                            預約此課程
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 課程 3 -->
+                <div class="bg-white rounded-3xl overflow-hidden shadow-soft hover:shadow-2xl transition-all duration-300 group flex flex-col border border-drip-clay/20">
+                    <div class="relative overflow-hidden h-72">
+                        <img src="pexels-elly-fairytale-3822086_2.jpg" alt="脈輪合一靜心" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold text-drip-accentDark shadow-sm">
+                            <i class="fa-solid fa-om mr-1 text-drip-gold"></i> 深度淨化
+                        </div>
+                    </div>
+                    <div class="p-8 flex flex-col flex-grow space-y-4">
+                        <div class="flex justify-between items-start">
+                            <h3 class="text-xl font-bold text-drip-dark">脈輪覺醒靜心 Flow</h3>
+                            <span class="text-xs bg-drip-accent/10 text-drip-accentDark px-2.5 py-1 rounded-full font-semibold">所有程度</span>
+                        </div>
+                        <p class="text-gray-500 text-sm leading-relaxed flex-grow">
+                            結合手印、梵音共振與深度流動。與同伴們共享一個安詳的共練場域，在雙手合十（Anjali Mudra）的敬意中，開啟對內在多個光點的覺察，喚醒生命的源泉。
+                        </p>
+                        <div class="flex justify-between items-center text-sm text-gray-400 py-3 border-t border-b border-drip-clay/30">
+                            <span><i class="fa-regular fa-clock mr-1 text-drip-accent"></i> 90 分鐘</span>
+                            <span class="text-drip-accentDark font-bold text-lg">NT$ 600</span>
+                        </div>
+                        <button @click="openQuickBooking('脈輪覺醒靜心 Flow', 600)" class="w-full bg-drip-accent hover:bg-drip-accentDark text-white py-3 rounded-2xl font-semibold transition-all shadow-md">
+                            預約此課程
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 動態互動每週課表 -->
+    <section id="schedule" class="py-24 bg-drip-light border-t border-b border-drip-clay/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-sm font-semibold tracking-widest text-drip-accent uppercase">自由排課</span>
+                <h2 class="text-3xl font-serif font-bold mt-2">點滴每週排課表</h2>
+                <div class="w-12 h-1 bg-drip-accent mx-auto mt-4 rounded-full"></div>
+                <p class="mt-4 text-gray-500">點擊不同星期，即時查看當日的預定課堂與賸餘席位。提早預訂，為身心保留時光。</p>
+            </div>
+
+            <!-- 星期切換鈕 -->
+            <div class="flex justify-center flex-wrap gap-2 md:gap-4 mb-10">
+                <button v-for="day in weekDays" 
+                        :key="day.val"
+                        @click="selectedDay = day.val"
+                        :class="selectedDay === day.val ? 'bg-drip-accent text-white shadow-soft font-bold' : 'bg-white hover:bg-drip-clay/40 text-gray-600 border border-drip-clay/50'"
+                        class="px-5 py-3 rounded-2xl text-sm font-medium transition-all duration-300 min-w-[80px]">
+                    {{ day.name }}
+                </button>
+            </div>
+
+            <!-- 課表卡片展示區 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div v-for="item in filteredSchedule" 
+                     :key="item.id"
+                     class="bg-white p-6 rounded-2xl border border-drip-clay/30 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between space-y-4">
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-drip-accent bg-drip-accent/10 px-2.5 py-1 rounded-full">
+                                <i class="fa-regular fa-clock mr-1"></i> {{ item.time }}
+                            </span>
+                            <span class="text-xs text-gray-400">賸餘 {{ item.seats }} 席位</span>
+                        </div>
+                        <h4 class="font-serif font-bold text-lg text-drip-dark">{{ item.title }}</h4>
+                        <p class="text-xs text-gray-400"><i class="fa-solid fa-user-tie text-drip-accent mr-1"></i> 指導導師：{{ item.teacher }}</p>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-4 border-t border-drip-clay/20">
+                        <span class="text-sm font-bold text-drip-accentDark">NT$ {{ item.price }}</span>
+                        <button @click="openQuickBooking(item.title, item.price, item.time)"
+                                :disabled="item.seats === 0"
+                                :class="item.seats === 0 ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-drip-accent hover:bg-drip-accentDark text-white'"
+                                class="px-4 py-2 rounded-xl text-xs font-semibold transition-colors shadow-sm">
+                            {{ item.seats === 0 ? '已額滿' : '線上卡位' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 會員反饋 (Testimonials) -->
+    <section class="py-24 bg-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- 左側文案 -->
+                <div class="lg:col-span-4 space-y-4">
+                    <span class="text-sm font-semibold tracking-widest text-drip-accent uppercase">光點心聲</span>
+                    <h2 class="text-3xl font-serif font-bold leading-tight">在點滴，<br>我們共同發光</h2>
+                    <p class="text-gray-500 text-sm leading-relaxed">
+                        聽聽他們在點滴瑜珈旅程中的真實感言，每日一點一滴的蛻變，都在生活中幻化成溫暖的光點。
+                    </p>
+                    <div class="flex space-x-2 pt-2">
+                        <button @click="prevTestimonial" class="w-10 h-10 rounded-full border border-drip-clay flex items-center justify-center hover:bg-drip-light hover:text-drip-accent transition-colors">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button @click="nextTestimonial" class="w-10 h-10 rounded-full border border-drip-clay flex items-center justify-center hover:bg-drip-light hover:text-drip-accent transition-colors">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 右側輪播卡片 -->
+                <div class="lg:col-span-8">
+                    <div class="relative overflow-hidden min-h-[220px]">
+                        <transition name="fade" mode="out-in">
+                            <div :key="currentTestimonialIndex" class="bg-drip-light p-8 md:p-10 rounded-3xl border border-drip-clay/30 space-y-6 relative">
+                                <i class="fa-solid fa-quote-left text-5xl text-drip-clay/50 absolute top-8 right-8"></i>
+                                <div class="flex items-center space-x-1 text-drip-gold">
+                                    <i class="fa-solid fa-star" v-for="i in 5" :key="i"></i>
+                                </div>
+                                <p class="text-gray-600 italic leading-relaxed text-sm md:text-base">
+                                    "{{ testimonials[currentTestimonialIndex].content }}"
+                                </p>
+                                <div class="flex items-center space-x-4 pt-2">
+                                    <div class="w-12 h-12 rounded-full bg-drip-accent/15 flex items-center justify-center text-drip-accent font-bold">
+                                        {{ testimonials[currentTestimonialIndex].avatar }}
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-drip-dark text-sm">{{ testimonials[currentTestimonialIndex].name }}</h4>
+                                        <p class="text-xs text-gray-400">{{ testimonials[currentTestimonialIndex].role }} ‧ 已練習 {{ testimonials[currentTestimonialIndex].duration }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </transition>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 預約課程彈出視窗 (Modal) -->
+    <transition name="modal-fade">
+        <div v-show="bookingModalOpen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto no-scrollbar">
+            <!-- 遮罩 -->
+            <div class="fixed inset-0 bg-drip-dark/60 backdrop-blur-sm transition-opacity" @click="closeBookingModal"></div>
+
+            <!-- 表單視窗本體 -->
+            <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg z-10 overflow-hidden flex flex-col max-h-[90vh] border border-drip-clay/30 relative">
+                <!-- 頂部標題列 -->
+                <div class="bg-drip-light px-6 py-5 border-b border-drip-clay/20 flex justify-between items-center">
+                    <div>
+                        <h3 class="font-serif font-bold text-lg text-drip-dark">開啟光點旅程</h3>
+                        <p class="text-xs text-gray-400">點滴瑜珈 ‧ 全天候線上預約預留席位</p>
+                    </div>
+                    <button @click="closeBookingModal" class="text-gray-400 hover:text-drip-dark p-2 focus:outline-none transition-colors">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- 表單主體 (支援滾動) -->
+                <div class="p-6 md:p-8 overflow-y-auto no-scrollbar space-y-6">
+                    <!-- 課程選取資訊小板 -->
+                    <div class="bg-drip-light/60 border border-drip-clay/30 rounded-2xl p-4 flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-drip-accent/20 text-drip-accentDark rounded-xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-sparkles animate-pulse"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-gray-400 block">已選取預約課程</span>
+                            <h4 class="font-bold text-sm text-drip-dark">{{ bookingForm.courseName }}</h4>
+                            <p class="text-xs text-drip-accentDark font-semibold mt-0.5">NT$ {{ bookingForm.coursePrice }}</p>
+                        </div>
+                    </div>
+
+                    <form @submit.prevent="submitBooking" class="space-y-4">
+                        <!-- 姓名 -->
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1.5 tracking-wider">預約人姓名 <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
+                                    <i class="fa-regular fa-user"></i>
+                                </span>
+                                <input v-model="bookingForm.name" type="text" required 
+                                       class="w-full pl-10 pr-4 py-3 border border-drip-clay rounded-xl focus:ring-2 focus:ring-drip-accent/50 focus:border-drip-accent outline-none text-sm transition-all bg-drip-light/20" 
+                                       placeholder="請輸入您的姓名">
+                            </div>
+                        </div>
+
+                        <!-- 電話 -->
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1.5 tracking-wider">聯絡行動電話 <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
+                                    <i class="fa-solid fa-mobile-screen-button"></i>
+                                </span>
+                                <input v-model="bookingForm.phone" type="tel" required 
+                                       class="w-full pl-10 pr-4 py-3 border border-drip-clay rounded-xl focus:ring-2 focus:ring-drip-accent/50 focus:border-drip-accent outline-none text-sm transition-all bg-drip-light/20" 
+                                       placeholder="例：0912-345678">
+                            </div>
+                        </div>
+
+                        <!-- 日期與時段 -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 mb-1.5 tracking-wider">預定日期 <span class="text-red-500">*</span></label>
+                                <input v-model="bookingForm.date" type="date" :min="todayDateString" required 
+                                       class="w-full px-3.5 py-3 border border-drip-clay rounded-xl focus:ring-2 focus:ring-drip-accent/50 focus:border-drip-accent outline-none text-sm transition-all bg-drip-light/20">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 mb-1.5 tracking-wider">預定時段 <span class="text-red-500">*</span></label>
+                                <select v-model="bookingForm.time" required 
+                                        class="w-full px-3.5 py-3 border border-drip-clay rounded-xl focus:ring-2 focus:ring-drip-accent/50 focus:border-drip-accent outline-none text-sm transition-all bg-white">
+                                    <option value="" disabled>請選擇時段</option>
+                                    <option value="08:30">08:30 (晨光流動)</option>
+                                    <option value="10:30">10:30 (上午舒展)</option>
+                                    <option value="14:00">14:00 (午後專注)</option>
+                                    <option value="19:30">19:30 (晚間釋壓)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 瑜珈經驗層級 -->
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1.5 tracking-wider">瑜珈練習經驗</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" @click="bookingForm.experience = '初學者 (0-6個月)'"
+                                        :class="bookingForm.experience === '初學者 (0-6個月)' ? 'bg-drip-accent text-white border-drip-accent' : 'bg-white text-gray-500 border-drip-clay'"
+                                        class="py-2.5 rounded-xl border text-xs font-semibold transition-all">
+                                    初學探索
+                                </button>
+                                <button type="button" @click="bookingForm.experience = '規律練習 (6個月以上)'"
+                                        :class="bookingForm.experience === '規律練習 (6個月以上)' ? 'bg-drip-accent text-white border-drip-accent' : 'bg-white text-gray-500 border-drip-clay'"
+                                        class="py-2.5 rounded-xl border text-xs font-semibold transition-all">
+                                    持之以恆
+                                </button>
+                                <button type="button" @click="bookingForm.experience = '資深愛好者'"
+                                        :class="bookingForm.experience === '資深愛好者' ? 'bg-drip-accent text-white border-drip-accent' : 'bg-white text-gray-500 border-drip-clay'"
+                                        class="py-2.5 rounded-xl border text-xs font-semibold transition-all">
+                                    深度追求
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 備註事項 -->
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1.5 tracking-wider">身體狀況與備註 (選填)</label>
+                            <textarea v-model="bookingForm.notes" rows="3" 
+                                      class="w-full px-4 py-3 border border-drip-clay rounded-xl focus:ring-2 focus:ring-drip-accent/50 focus:border-drip-accent outline-none text-sm transition-all bg-drip-light/20" 
+                                      placeholder="例：孕期中、關節受傷史、脊椎特殊狀況...等"></textarea>
+                        </div>
+
+                        <!-- 確認按鈕區 -->
+                        <div class="pt-4 flex gap-3">
+                            <button type="button" @click="closeBookingModal" 
+                                    class="flex-1 py-3.5 px-4 border border-drip-clay hover:bg-drip-light text-gray-700 rounded-2xl text-sm font-semibold transition-colors">
+                                暫時考慮
+                            </button>
+                            <button type="submit" :disabled="bookingSubmitting"
+                                    class="flex-1 py-3.5 px-4 bg-drip-accent hover:bg-drip-accentDark text-white rounded-2xl text-sm font-semibold transition-colors flex justify-center items-center shadow-soft">
+                                <span v-if="!bookingSubmitting">確認卡位預約</span>
+                                <i v-else class="fa-solid fa-spinner fa-spin text-base"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </transition>
+
+    <!-- 常見問題 (FAQ Accordion) -->
+    <section id="faq" class="py-24 bg-drip-light relative">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-sm font-semibold tracking-widest text-drip-accent uppercase">解答惑然</span>
+                <h2 class="text-3xl font-serif font-bold mt-2">解答你的點滴疑問</h2>
+                <div class="w-12 h-1 bg-drip-accent mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <!-- 常見問題群 -->
+            <div class="space-y-4">
+                <div v-for="(item, index) in faqs" 
+                     :key="index"
+                     class="bg-white rounded-2xl border border-drip-clay/30 overflow-hidden transition-all duration-300">
+                    <button @click="toggleFaq(index)" 
+                            class="w-full text-left p-6 flex justify-between items-center focus:outline-none hover:bg-drip-light/30">
+                        <span class="font-bold text-drip-dark text-base md:text-lg">{{ item.q }}</span>
+                        <span class="h-8 w-8 rounded-full bg-drip-light flex items-center justify-center text-drip-accent">
+                            <i class="fa-solid transition-transform duration-300" :class="item.open ? 'fa-minus' : 'fa-plus'"></i>
+                        </span>
+                    </button>
+                    
+                    <div v-show="item.open" class="px-6 pb-6 text-gray-500 text-sm md:text-base leading-relaxed border-t border-drip-clay/10 pt-4">
+                        {{ item.a }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="bg-drip-dark text-gray-400 py-16 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-12">
+            <!-- 品牌說明 -->
+            <div class="col-span-1 md:col-span-2 space-y-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-drip-accent/10 border border-drip-accent/30 flex items-center justify-center">
+                        <i class="fa-solid fa-droplet text-drip-accent text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-serif font-semibold text-2xl tracking-widest text-white block leading-none">點滴瑜珈</span>
+                        <span class="text-[10px] tracking-widest text-drip-accent block mt-1">DRIP YOGA</span>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-400 max-w-sm leading-relaxed">
+                    致力於透過每日點滴的覺察，為您建構一個靜謐的身心避風港。讓每一步的呼吸與伸展，點亮您日常生活中潛藏的美好與力量。
+                </p>
+                <!-- 社群連結 -->
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white hover:bg-drip-accent hover:scale-110 transition-all"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white hover:bg-drip-accent hover:scale-110 transition-all"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white hover:bg-drip-accent hover:scale-110 transition-all"><i class="fa-brands fa-line"></i></a>
+                </div>
+            </div>
+
+            <!-- 快速導覽 -->
+            <div class="space-y-4">
+                <h4 class="text-white font-bold tracking-wider text-base">快速探索</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a @click="scrollToSection('about')" class="cursor-pointer hover:text-white transition-colors">關於點滴</a></li>
+                    <li><a @click="scrollToSection('courses')" class="cursor-pointer hover:text-white transition-colors">三大主題系列</a></li>
+                    <li><a @click="scrollToSection('quiz')" class="cursor-pointer hover:text-white transition-colors">心靈能量測驗</a></li>
+                    <li><a @click="scrollToSection('schedule')" class="cursor-pointer hover:text-white transition-colors">預約當週課表</a></li>
+                </ul>
+            </div>
+
+            <!-- 聯絡資訊 -->
+            <div class="space-y-4">
+                <h4 class="text-white font-bold tracking-wider text-base">點滴會館資訊</h4>
+                <ul class="space-y-3 text-sm">
+                    <li class="flex items-start"><i class="fa-solid fa-location-dot mt-1 mr-3 text-drip-accent"></i> 台北市大安區忠孝東路888號 (森林瑜珈殿)</li>
+                    <li class="flex items-center"><i class="fa-solid fa-phone mr-3 text-drip-accent"></i> 02-8765-4321</li>
+                    <li class="flex items-center"><i class="fa-solid fa-envelope mr-3 text-drip-accent"></i> contact@dripyoga.com</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 pt-8 border-t border-white/5 text-xs text-center text-gray-500">
+            &copy; 2026 點滴瑜珈 Drip Yoga. 版權所有. 讓瑜珈點亮你的生活.
+        </div>
+    </footer>
+
+    <!-- 自訂極美通知視窗 (Toast Queue) -->
+    <div class="fixed top-24 left-1/2 transform -translate-x-1/2 z-[150] space-y-2 pointer-events-none">
+        <transition-group name="fade">
+            <div v-for="t in toasts" :key="t.id" 
+                 class="bg-white/95 backdrop-blur-md rounded-2xl shadow-glow border border-drip-clay/50 px-6 py-4 flex items-center gap-4 min-w-[320px] max-w-md pointer-events-auto">
+                <div :class="t.type === 'success' ? 'bg-drip-accent/20 text-drip-accentDark' : 'bg-amber-100 text-amber-700'" 
+                     class="w-10 h-10 rounded-full flex items-center justify-center shrink-0">
+                    <i v-if="t.type === 'success'" class="fa-solid fa-check text-lg"></i>
+                    <i v-else class="fa-solid fa-circle-exclamation text-lg"></i>
+                </div>
+                <div>
+                    <h5 class="font-bold text-drip-dark text-sm">{{ t.title }}</h5>
+                    <p class="text-xs text-gray-500 mt-0.5">{{ t.message }}</p>
+                </div>
+            </div>
+        </transition-group>
+    </div>
+
+</div>
+
+<script>
+    const { createApp, ref, reactive, onMounted, computed } = Vue;
+
+    createApp({
+        setup() {
+            // 滾動與選單狀態
+            const scrolled = ref(false);
+            const mobileMenuOpen = ref(false);
+            
+            // 當前系統日期 YYYY-MM-DD
+            const todayDateString = computed(() => {
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}`;
+            });
+
+            // 每週課表對應
+            const selectedDay = ref('MON');
+            const weekDays = [
+                { name: '週一', val: 'MON' },
+                { name: '週二', val: 'TUE' },
+                { name: '週三', val: 'WED' },
+                { name: '週四', val: 'THU' },
+                { name: '週五', val: 'FRI' },
+                { name: '週六', val: 'SAT' },
+                { name: '週日', val: 'SUN' }
+            ];
+
+            // 課表資料
+            const schedules = ref([
+                { id: 1, day: 'MON', time: '08:30 - 09:30', title: '晨光喚醒舒拉伸 Yoga', teacher: 'Emma', seats: 4, price: 480 },
+                { id: 2, day: 'MON', time: '14:00 - 15:15', title: '草地能量與平衡樹式', teacher: 'David', seats: 2, price: 550 },
+                { id: 3, day: 'MON', time: '19:30 - 21:00', title: '脈輪覺醒靜心 Flow', teacher: 'Sophia', seats: 8, price: 600 },
+                
+                { id: 4, day: 'TUE', time: '10:30 - 11:30', title: '晨光喚醒舒拉伸 Yoga', teacher: 'Emma', seats: 5, price: 480 },
+                { id: 5, day: 'TUE', time: '19:30 - 21:00', title: '脈輪覺醒靜心 Flow', teacher: 'Sofia', seats: 1, price: 600 },
+                
+                { id: 6, day: 'WED', time: '08:30 - 09:45', title: '草地能量與平衡樹式', teacher: 'David', seats: 0, price: 550 },
+                { id: 7, day: 'WED', time: '14:00 - 15:00', title: '晨光喚醒舒拉伸 Yoga', teacher: 'Zoe', seats: 6, price: 480 },
+                { id: 8, day: 'WED', time: '19:30 - 21:00', title: '脈輪覺醒靜心 Flow', teacher: 'Sophia', seats: 12, price: 600 },
+                
+                { id: 9, day: 'THU', time: '10:30 - 11:30', title: '晨光喚醒舒拉伸 Yoga', teacher: 'Zoe', seats: 9, price: 480 },
+                { id: 10, day: 'THU', time: '19:30 - 20:45', title: '草地能量與平衡樹式', teacher: 'David', seats: 4, price: 550 },
+                
+                { id: 11, day: 'FRI', time: '08:30 - 10:00', title: '脈輪覺醒靜心 Flow', teacher: 'Sophia', seats: 3, price: 600 },
+                { id: 12, day: 'FRI', time: '19:30 - 20:30', title: '晨光喚醒舒拉伸 Yoga', teacher: 'Emma', seats: 10, price: 480 },
+                
+                { id: 13, day: 'SAT', time: '09:00 - 10:15', title: '草地能量與平衡樹式', teacher: 'David', seats: 7, price: 550 },
+                { id: 14, day: 'SAT', time: '14:00 - 15:30', title: '脈輪覺醒靜心 Flow', teacher: 'Sophia', seats: 11, price: 600 },
+                
+                { id: 15, day: 'SUN', time: '10:30 - 12:00', title: '脈輪覺醒靜心 Flow', teacher: 'Emma', seats: 0, price: 600 },
+                { id: 16, day: 'SUN', time: '15:00 - 16:00', title: '晨光喚醒舒拉伸 Yoga', teacher: 'Zoe', seats: 5, price: 480 }
+            ]);
+
+            // 過濾後的課表
+            const filteredSchedule = computed(() => {
+                return schedules.value.filter(s => s.day === selectedDay.value);
+            });
+
+            // 能量測驗資料
+            const currentQuestion = ref(0);
+            const quizScore = ref(0);
+            const quizFinished = ref(false);
+
+            const quizQuestions = [
+                {
+                    text: "此刻的你，內心最渴望什麼樣的力量注入？",
+                    options: [
+                        { text: "如新芽初綻般的充沛朝氣", points: 1 },
+                        { text: "穩健、與大自然連結的踏實和平靜", points: 2 },
+                        { text: "由內而外深度釋放與靈魂的重組", points: 3 }
+                    ]
+                },
+                {
+                    text: "當你闭上雙眼，最放鬆、最能感受自我光芒的場景是？",
+                    options: [
+                        { text: "推開窗，迎接第一縷晨光照耀肌膚", points: 1 },
+                        { text: "赤腳站在溫暖的草地上，感受泥土溫度", points: 2 },
+                        { text: "置身於燭光輕晃、香薰裊繞的冥想共練房", points: 3 }
+                    ]
+                },
+                {
+                    text: "在目前的日常節奏中，你的身體狀態偏向？",
+                    options: [
+                        { text: "清晨醒來易感到僵硬，需要充分被喚醒", points: 1 },
+                        { text: "久坐缺乏鍛鍊，急需增強核心與四肢穩定性", points: 2 },
+                        { text: "大腦不停運轉，想要來場純粹的身心合一修復", points: 3 }
+                    ]
+                }
+            ];
+
+            const quizProgress = computed(() => {
+                return ((currentQuestion.value) / 3) * 100;
+            });
+
+            // 測驗結果對照
+            const recommendedClass = computed(() => {
+                if (quizScore.value <= 4) {
+                    return {
+                        title: "晨光喚醒舒拉伸 Yoga",
+                        reason: "你渴望如晨曦般新生的朝氣。晨拉伸能細緻地喚醒全身僵硬肌肉，為新一天傾注平靜與朝氣，是最契合你當下心靈的引渡之光！",
+                        img: "pexels-vlada-karpovich-8939838.jpg",
+                        price: 480
+                    };
+                } else if (quizScore.value <= 7) {
+                    return {
+                        title: "草地能量與平衡樹式",
+                        reason: "大自然在向你呼喚！草地平衡練習能協助你在溫厚大地中站穩陣腳、重拾生命力量的平衡點，帶來充實且具支持性的扎實體驗。",
+                        img: "pexels-vani-aroma-2161261797-37730519.jpg",
+                        price: 550
+                    };
+                } else {
+                    return {
+                        title: "脈輪覺醒靜心 Flow",
+                        reason: "你的身心正渴望一場靈魂深處的滋養與重整。脈輪覺醒能引渡同伴共振，全面流暢與舒緩堵塞能量，點亮生命源源不絕的內在光點！",
+                        img: "pexels-elly-fairytale-3822086_2.jpg",
+                        price: 600
+                    };
+                }
+            });
+
+            // 預約表單狀態與欄位
+            const bookingModalOpen = ref(false);
+            const bookingSubmitting = ref(false);
+            const bookingForm = reactive({
+                courseName: '',
+                coursePrice: 0,
+                name: '',
+                phone: '',
+                date: '',
+                time: '',
+                experience: '初學者 (0-6個月)',
+                notes: ''
+            });
+
+            // 自訂 Toast 通知
+            const toasts = ref([]);
+            let toastId = 0;
+
+            const addToast = (title, message, type = 'success') => {
+                const id = toastId++;
+                toasts.value.push({ id, title, message, type });
+                setTimeout(() => {
+                    toasts.value = toasts.value.filter(t => t.id !== id);
+                }, 4000);
+            };
+
+            // 滾動偵測
+            onMounted(() => {
+                window.addEventListener('scroll', () => {
+                    scrolled.value = window.scrollY > 50;
+                });
+            });
+
+            const scrollToSection = (id) => {
+                mobileMenuOpen.value = false;
+                const el = document.getElementById(id);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth' });
+                }
+            };
+
+            // 能量測驗邏輯
+            const answerQuiz = (points) => {
+                quizScore.value += points;
+                if (currentQuestion.value < 2) {
+                    currentQuestion.value++;
+                } else {
+                    quizFinished.value = true;
+                }
+            };
+
+            const resetQuiz = () => {
+                currentQuestion.value = 0;
+                quizScore.value = 0;
+                quizFinished.value = false;
+            };
+
+            // 預約彈跳處理
+            const openQuickBooking = (title, price, time = '') => {
+                bookingForm.courseName = title;
+                bookingForm.coursePrice = price;
+                bookingForm.name = '';
+                bookingForm.phone = '';
+                bookingForm.experience = '初學者 (0-6個月)';
+                bookingForm.notes = '';
+                
+                // 自動預填日期
+                bookingForm.date = todayDateString.value;
+                bookingForm.time = time ? time.split(' ')[0] : '19:30';
+
+                bookingModalOpen.value = true;
+                document.body.style.overflow = 'hidden';
+            };
+
+            const closeBookingModal = () => {
+                bookingModalOpen.value = false;
+                document.body.style.overflow = '';
+            };
+
+            // 提交預約
+            const submitBooking = () => {
+                bookingSubmitting.value = true;
+
+                // 模擬網路延遲
+                setTimeout(() => {
+                    bookingSubmitting.value = false;
+                    
+                    // 隨機減少該課程一席位 (模擬即時線上扣抵)
+                    const matched = schedules.value.find(s => s.title === bookingForm.courseName && s.day === selectedDay.value);
+                    if (matched && matched.seats > 0) {
+                        matched.seats--;
+                    }
+
+                    addToast(
+                        '預約卡位成功！', 
+                        `親愛的 ${bookingForm.name}，您已成功搶下 ${bookingForm.date} ${bookingForm.time} 的「${bookingForm.courseName}」。系統已向手機發送憑證！`,
+                        'success'
+                    );
+                    
+                    closeBookingModal();
+                }, 1200);
+            };
+
+            // FAQ 折疊邏輯
+            const faqs = ref([
+                { q: "瑜珈小白或完全零身體基礎可以預約嗎？", a: "完全可以！「點滴瑜珈」的核心精神在於點滴累積。特別是晨光舒拉伸系列與靜心流，都備有高度的動作替代方案，我們的小班制導師將隨時根據你的身體狀況微調支撐輔具（如瑜珈磚與綁帶），零基礎學員也能舒爽融入。", open: false },
+                { q: "預約後如果臨時有急事，可以取消或改期嗎？", a: "可以的。為了給其他需要修復席位的學員挪出空間，如果您需要取消、變更或推遲，請於課堂前 24 小時線上與我們取得聯繫（或撥打會館電話），我們將為您無痛轉移預定能量。", open: false },
+                { q: "上課需要自己攜帶瑜珈墊嗎？", a: "不用的。點滴會館為每位同學備齊頂級、全面清洗、紫外線與植物性除菌噴霧深層消毒的防滑瑜珈墊及輔助磚。若您偏好個人衛生，亦歡迎自由攜帶心儀的專屬瑜珈鋪巾前來覆蓋練習。", open: false },
+                { q: "戶外草地課程如果遇到天候不佳怎麼辦？", a: "如遇陰雨天，為了保持一貫的精緻感受與安全，草地能量平衡課程將會順延至室內備用的「玻璃採光森林堂」進行，讓您同樣能夠一邊聆聽著雨點的洗滌，一邊在綠植繁茂中完成身體舒展。", open: false }
+            ]);
+
+            const toggleFaq = (index) => {
+                faqs.value[index].open = !faqs.value[index].open;
+            };
+
+            // Testimonials
+            const testimonials = [
+                {
+                    content: "在點滴瑜珈练习了4個月，我的脊椎和緊繃的肩頸改善超級多！小班制能讓Sophia老師每次都精準指正我的體位。每天忙碌後過來推開教室的門，真的感覺全身的光都被點亮了。",
+                    name: "張毓晴",
+                    role: "行銷企劃",
+                    duration: "4 個月",
+                    avatar: "毓"
+                },
+                {
+                    content: "草地平衡課程讓我找到了久違的大自然連結。赤足踩在厚實的泥地上，看著樹蔭的投影，彷彿在城市的深呼吸。預約系統非常智能，即時更新席位讓生活安排毫無壓力！",
+                    name: "王博軒",
+                    role: "自由插畫家",
+                    duration: "7 個月",
+                    avatar: "博"
+                },
+                {
+                    content: "我是个睡眠障礙者，夜晚的蠟燭脈輪冥想讓我感受到了從未有過的鬆弛。老師的梵音引渡與溫柔指引真的有一股讓人落淚的療癒力。強烈推薦給每個大腦停不下來的人。",
+                    name: "陳宥寧",
+                    role: "產品經理 (PM)",
+                    duration: "1 年",
+                    avatar: "宥"
+                }
+            ];
+            const currentTestimonialIndex = ref(0);
+
+            const nextTestimonial = () => {
+                currentTestimonialIndex.value = (currentTestimonialIndex.value + 1) % testimonials.length;
+            };
+            const prevTestimonial = () => {
+                currentTestimonialIndex.value = (currentTestimonialIndex.value - 1 + testimonials.length) % testimonials.length;
+            };
+
+            return {
+                scrolled,
+                mobileMenuOpen,
+                selectedDay,
+                weekDays,
+                filteredSchedule,
+                currentQuestion,
+                quizQuestions,
+                quizProgress,
+                quizFinished,
+                answerQuiz,
+                resetQuiz,
+                recommendedClass,
+                bookingModalOpen,
+                bookingSubmitting,
+                bookingForm,
+                todayDateString,
+                openQuickBooking,
+                closeBookingModal,
+                submitBooking,
+                toasts,
+                faqs,
+                toggleFaq,
+                testimonials,
+                currentTestimonialIndex,
+                nextTestimonial,
+                prevTestimonial,
+                scrollToSection
+            };
+        }
+    }).mount('#app');
+</script>
+
+</body>
+</html>
